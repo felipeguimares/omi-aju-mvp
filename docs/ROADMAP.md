@@ -199,6 +199,15 @@ Esta arquitetura híbrida (MVP demo com serviços externos sobre dados públicos
 4. **Eliminar vendor lock-in** — toda escolha tem alternativa documentada.
 5. **Atender Lei 14.133/2021** (licitações) — favorecer software livre quando equivalente em qualidade.
 
+## Pendências técnicas
+
+- [ ] **Migrar scraper de OLX para usar `CascadeGeocoder` do `packages/shared`** —
+  eliminar geocoding inline em `apps/scraper/src/lib/geocode.ts` (que ainda
+  referencia Google Maps) e unificar fallback (ViaCEP → BrasilAPI → Nominatim
+  → MapTiler). Estimativa: 2h. Bloqueia o DoD de soberania
+  (`grep googleapis|GOOGLE_MAPS` zero matches) descrito em
+  `docs/prompts/S1-map-and-geocoding-providers.md`.
+
 ## Pendências de informação (perguntar ao operador SEMFAZ)
 
 1. Quais são exatamente as **"duas outras bases"** mencionadas no áudio 3? (provavelmente ITBI + Cadastro Imobiliário Municipal — confirmar se há terceira como cartórios/CRECI/ADEMI).
