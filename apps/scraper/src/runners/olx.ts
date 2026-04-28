@@ -65,6 +65,16 @@ async function main(): Promise<void> {
           'User-Agent': env.SCRAPER_USER_AGENT,
           'Accept-Language': 'pt-BR,pt;q=0.9,en;q=0.5',
         });
+        // tsx injects __name() into transpiled code; when functions are
+        // serialized into page.evaluate, __name doesn't exist in the browser.
+        // Polyfill it before any evaluate runs.
+        await page.addInitScript(() => {
+          // @ts-expect-error injected helper
+          if (typeof globalThis.__name !== 'function') {
+            // @ts-expect-error injected helper
+            globalThis.__name = (fn: unknown) => fn;
+          }
+        });
       },
     ],
     async requestHandler({ page, request, log, enqueueLinks: _enq }) {

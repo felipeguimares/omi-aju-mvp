@@ -1,0 +1,9 @@
+{
+	"id": "4Xy9utujlZLsXN5",
+	"json": "{\"id\":\"4Xy9utujlZLsXN5\",\"url\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-mobiliado-13-de-julho-1497500591\",\"loadedUrl\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-mobiliado-13-de-julho-1497500591\",\"uniqueKey\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-mobiliado-13-de-julho-1497500591\",\"method\":\"GET\",\"noRetry\":false,\"retryCount\":0,\"errorMessages\":[],\"headers\":{},\"userData\":{\"tipoNegocio\":\"aluguel\",\"tipoImovel\":\"apartamento\",\"label\":\"DETAIL\",\"__crawlee\":{\"state\":4}},\"handledAt\":\"2026-04-28T15:27:09.127Z\"}",
+	"method": "GET",
+	"orderNo": null,
+	"retryCount": 0,
+	"uniqueKey": "https://se.olx.com.br/sergipe/imoveis/apartamento-mobiliado-13-de-julho-1497500591",
+	"url": "https://se.olx.com.br/sergipe/imoveis/apartamento-mobiliado-13-de-julho-1497500591"
+}

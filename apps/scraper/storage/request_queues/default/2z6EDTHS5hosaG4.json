@@ -1,0 +1,9 @@
+{
+	"id": "2z6EDTHS5hosaG4",
+	"json": "{\"id\":\"2z6EDTHS5hosaG4\",\"url\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-mobiliado-1km-da-orla-1497536962\",\"loadedUrl\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-mobiliado-1km-da-orla-1497536962\",\"uniqueKey\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-mobiliado-1km-da-orla-1497536962\",\"method\":\"GET\",\"noRetry\":false,\"retryCount\":0,\"errorMessages\":[],\"headers\":{},\"userData\":{\"tipoNegocio\":\"aluguel\",\"tipoImovel\":\"apartamento\",\"label\":\"DETAIL\",\"__crawlee\":{\"state\":4}},\"handledAt\":\"2026-04-28T15:26:41.215Z\"}",
+	"method": "GET",
+	"orderNo": null,
+	"retryCount": 0,
+	"uniqueKey": "https://se.olx.com.br/sergipe/imoveis/apartamento-mobiliado-1km-da-orla-1497536962",
+	"url": "https://se.olx.com.br/sergipe/imoveis/apartamento-mobiliado-1km-da-orla-1497536962"
+}

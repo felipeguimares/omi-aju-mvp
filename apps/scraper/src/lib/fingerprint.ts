@@ -26,7 +26,7 @@ export function makeFingerprint(input: AnuncioBruto): string {
   const parts = [
     latRound,
     lngRound,
-    input.tipoImovel,
+    input.tipologia,
     String(areaBucket),
     String(input.qtdDormitorios ?? 'x'),
     String(Math.round(valorBucket)),

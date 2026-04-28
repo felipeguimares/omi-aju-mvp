@@ -1,0 +1,51 @@
+{
+  "requestsFinished": 24,
+  "requestsFailed": 0,
+  "requestsRetries": 9,
+  "requestsFailedPerMinute": 0,
+  "requestsFinishedPerMinute": 2,
+  "requestMinDurationMillis": 12114,
+  "requestMaxDurationMillis": 27889,
+  "requestTotalFailedDurationMillis": 0,
+  "requestTotalFinishedDurationMillis": 577561,
+  "crawlerStartedAt": "2026-04-28T15:21:14.266Z",
+  "crawlerFinishedAt": "2026-04-28T15:32:34.122Z",
+  "statsPersistedAt": "2026-04-28T15:32:34.122Z",
+  "crawlerRuntimeMillis": 680249,
+  "crawlerLastStartTimestamp": 1777389673873,
+  "requestRetryHistogram": [
+    15,
+    7,
+    2
+  ],
+  "statsId": 0,
+  "requestAvgFailedDurationMillis": null,
+  "requestAvgFinishedDurationMillis": 24065,
+  "requestTotalDurationMillis": 577561,
+  "requestsTotal": 24,
+  "requestsWithStatusCode": {
+    "200": 24,
+    "403": 19
+  },
+  "errors": {},
+  "retryErrors": {
+    "C:\\dev\\omi-aju-mvp\\node_modules\\.pnpm\\@crawlee+core@3.16.0\\node_modules\\@crawlee\\src\\crawlers\\crawler_utils.ts:13:11": {
+      "missing error code": {
+        "Error": {
+          "Navigation timed out after 45 seconds.": {
+            "count": 2
+          }
+        }
+      }
+    },
+    "C:\\dev\\omi-aju-mvp\\node_modules\\.pnpm\\@crawlee+basic@3.16.0\\node_modules\\@crawlee\\src\\internals\\basic-crawler.ts:1377:19": {
+      "missing error code": {
+        "Error": {
+          "Request blocked - received 403 status code.": {
+            "count": 19
+          }
+        }
+      }
+    }
+  }
+}

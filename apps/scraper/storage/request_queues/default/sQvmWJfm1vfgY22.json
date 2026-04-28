@@ -1,0 +1,9 @@
+{
+	"id": "sQvmWJfm1vfgY22",
+	"json": "{\"id\":\"sQvmWJfm1vfgY22\",\"url\":\"https://se.olx.com.br/sergipe/imoveis/imovel-para-venda-tem-51-metros-quadrados-com-2-quartos-em-sao-conrado-aracaju-se-1497596969\",\"loadedUrl\":\"https://se.olx.com.br/sergipe/imoveis/imovel-para-venda-tem-51-metros-quadrados-com-2-quartos-em-sao-conrado-aracaju-se-1497596969\",\"uniqueKey\":\"https://se.olx.com.br/sergipe/imoveis/imovel-para-venda-tem-51-metros-quadrados-com-2-quartos-em-sao-conrado-aracaju-se-1497596969\",\"method\":\"GET\",\"noRetry\":false,\"retryCount\":0,\"errorMessages\":[],\"headers\":{},\"userData\":{\"tipoNegocio\":\"venda\",\"tipoImovel\":\"apartamento\",\"label\":\"DETAIL\",\"__crawlee\":{\"state\":4}},\"handledAt\":\"2026-04-28T15:24:00.739Z\"}",
+	"method": "GET",
+	"orderNo": null,
+	"retryCount": 0,
+	"uniqueKey": "https://se.olx.com.br/sergipe/imoveis/imovel-para-venda-tem-51-metros-quadrados-com-2-quartos-em-sao-conrado-aracaju-se-1497596969",
+	"url": "https://se.olx.com.br/sergipe/imoveis/imovel-para-venda-tem-51-metros-quadrados-com-2-quartos-em-sao-conrado-aracaju-se-1497596969"
+}
