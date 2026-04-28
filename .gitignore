@@ -54,6 +54,10 @@ playwright-report/
 test-results/
 .playwright/
 
+# Crawlee runtime state (request queues, key-value stores) — pode conter URLs/dados de coleta
+apps/scraper/storage/
+storage/
+
 # Python
 __pycache__/
 *.pyc
