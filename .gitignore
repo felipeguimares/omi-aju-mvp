@@ -1,0 +1,68 @@
+# Dependências
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dados coletados (NUNCA commitar — pode conter PII residual)
+data/raw/
+data/processed/
+data/curated/
+data/exports/
+*.parquet
+*.geoparquet
+!data/.gitkeep
+
+# Modelos treinados
+apps/ml/models/
+apps/ml/mlruns/
+*.pkl
+*.joblib
+*.onnx
+
+# Notebooks com output
+*.ipynb_checkpoints/
+
+# Playwright
+playwright-report/
+test-results/
+.playwright/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.python-version
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+
+# Vercel
+.vercel

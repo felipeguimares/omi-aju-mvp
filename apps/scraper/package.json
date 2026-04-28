@@ -1,0 +1,28 @@
+{
+  "name": "@omi-aju/scraper",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start:olx": "tsx src/runners/olx.ts",
+    "start:zap": "tsx src/runners/zap.ts",
+    "extract": "tsx src/runners/extract-attributes.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "echo 'no lint configured yet'"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.30.1",
+    "@omi-aju/db": "workspace:*",
+    "@omi-aju/shared": "workspace:*",
+    "@supabase/supabase-js": "^2.45.4",
+    "crawlee": "^3.11.5",
+    "dotenv": "^16.4.5",
+    "playwright": "^1.48.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.4",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.3"
+  }
+}

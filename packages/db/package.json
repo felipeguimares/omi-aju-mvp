@@ -1,0 +1,17 @@
+{
+  "name": "@omi-aju/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "push": "supabase db push",
+    "reset": "supabase db reset",
+    "generate:types": "supabase gen types typescript --project-id $SUPABASE_PROJECT_ID --schema public,staging,intermediate,mart,ml,audit > types/database.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "echo 'no lint configured yet'"
+  },
+  "devDependencies": {
+    "supabase": "^1.207.9",
+    "typescript": "^5.6.3"
+  }
+}
