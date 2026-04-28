@@ -1,9 +1,0 @@
-{
-	"id": "I59PZp6D2fYPpuF",
-	"json": "{\"id\":\"I59PZp6D2fYPpuF\",\"url\":\"https://se.olx.com.br/sergipe/imoveis/casa-lamarao-1497575564\",\"uniqueKey\":\"https://se.olx.com.br/sergipe/imoveis/casa-lamarao-1497575564\",\"method\":\"GET\",\"noRetry\":false,\"retryCount\":0,\"errorMessages\":[],\"headers\":{},\"userData\":{\"tipoNegocio\":\"venda\",\"tipoImovel\":\"casa\",\"label\":\"DETAIL\"}}",
-	"method": "GET",
-	"orderNo": 1777390345189,
-	"retryCount": 0,
-	"uniqueKey": "https://se.olx.com.br/sergipe/imoveis/casa-lamarao-1497575564",
-	"url": "https://se.olx.com.br/sergipe/imoveis/casa-lamarao-1497575564"
-}

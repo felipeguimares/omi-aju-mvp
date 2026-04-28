@@ -1,9 +1,0 @@
-{
-	"id": "GL0uDasTef3nIJt",
-	"json": "{\"id\":\"GL0uDasTef3nIJt\",\"url\":\"https://www.olx.com.br/imoveis/venda/apartamentos/estado-se/aracaju\",\"loadedUrl\":\"https://www.olx.com.br/imoveis/venda/apartamentos/estado-se/aracaju\",\"uniqueKey\":\"https://www.olx.com.br/imoveis/venda/apartamentos/estado-se/aracaju\",\"method\":\"GET\",\"noRetry\":false,\"retryCount\":0,\"errorMessages\":[],\"headers\":{},\"userData\":{\"searchKey\":\"vendaApartamento\",\"label\":\"LISTING\",\"__crawlee\":{\"state\":4}},\"handledAt\":\"2026-04-28T15:21:37.244Z\"}",
-	"method": "GET",
-	"orderNo": null,
-	"retryCount": 0,
-	"uniqueKey": "https://www.olx.com.br/imoveis/venda/apartamentos/estado-se/aracaju",
-	"url": "https://www.olx.com.br/imoveis/venda/apartamentos/estado-se/aracaju"
-}

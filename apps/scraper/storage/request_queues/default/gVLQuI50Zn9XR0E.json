@@ -1,9 +1,0 @@
-{
-	"id": "gVLQuI50Zn9XR0E",
-	"json": "{\"id\":\"gVLQuI50Zn9XR0E\",\"url\":\"https://se.olx.com.br/sergipe/imoveis/aluga-se-casa-em-umbauba-sergipe-1497515858\",\"loadedUrl\":\"https://se.olx.com.br/sergipe/imoveis/aluga-se-casa-em-umbauba-sergipe-1497515858\",\"uniqueKey\":\"https://se.olx.com.br/sergipe/imoveis/aluga-se-casa-em-umbauba-sergipe-1497515858\",\"method\":\"GET\",\"noRetry\":false,\"retryCount\":0,\"errorMessages\":[],\"headers\":{},\"userData\":{\"tipoNegocio\":\"aluguel\",\"tipoImovel\":\"casa\",\"label\":\"DETAIL\",\"__crawlee\":{\"state\":4}},\"handledAt\":\"2026-04-28T15:30:24.745Z\"}",
-	"method": "GET",
-	"orderNo": null,
-	"retryCount": 0,
-	"uniqueKey": "https://se.olx.com.br/sergipe/imoveis/aluga-se-casa-em-umbauba-sergipe-1497515858",
-	"url": "https://se.olx.com.br/sergipe/imoveis/aluga-se-casa-em-umbauba-sergipe-1497515858"
-}

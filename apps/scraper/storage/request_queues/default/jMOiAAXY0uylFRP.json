@@ -1,9 +1,0 @@
-{
-	"id": "jMOiAAXY0uylFRP",
-	"json": "{\"id\":\"jMOiAAXY0uylFRP\",\"url\":\"https://se.olx.com.br/sergipe/imoveis/casa-para-locacao-no-alphaville-sergipe-alphaville-barra-dos-coqueiros-se-1497490369\",\"loadedUrl\":\"https://se.olx.com.br/sergipe/imoveis/casa-para-locacao-no-alphaville-sergipe-alphaville-barra-dos-coqueiros-se-1497490369\",\"uniqueKey\":\"https://se.olx.com.br/sergipe/imoveis/casa-para-locacao-no-alphaville-sergipe-alphaville-barra-dos-coqueiros-se-1497490369\",\"method\":\"GET\",\"noRetry\":false,\"retryCount\":0,\"errorMessages\":[],\"headers\":{},\"userData\":{\"tipoNegocio\":\"aluguel\",\"tipoImovel\":\"casa\",\"label\":\"DETAIL\",\"__crawlee\":{\"state\":4}},\"handledAt\":\"2026-04-28T15:30:49.082Z\"}",
-	"method": "GET",
-	"orderNo": null,
-	"retryCount": 0,
-	"uniqueKey": "https://se.olx.com.br/sergipe/imoveis/casa-para-locacao-no-alphaville-sergipe-alphaville-barra-dos-coqueiros-se-1497490369",
-	"url": "https://se.olx.com.br/sergipe/imoveis/casa-para-locacao-no-alphaville-sergipe-alphaville-barra-dos-coqueiros-se-1497490369"
-}

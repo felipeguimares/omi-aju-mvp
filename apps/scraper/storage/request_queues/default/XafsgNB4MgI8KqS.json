@@ -1,9 +1,0 @@
-{
-	"id": "XafsgNB4MgI8KqS",
-	"json": "{\"id\":\"XafsgNB4MgI8KqS\",\"url\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-aruana-park-1497581432\",\"loadedUrl\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-aruana-park-1497581432\",\"uniqueKey\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-aruana-park-1497581432\",\"method\":\"GET\",\"noRetry\":false,\"retryCount\":0,\"errorMessages\":[],\"headers\":{},\"userData\":{\"tipoNegocio\":\"aluguel\",\"tipoImovel\":\"apartamento\",\"label\":\"DETAIL\",\"__crawlee\":{\"state\":4}},\"handledAt\":\"2026-04-28T15:25:47.322Z\"}",
-	"method": "GET",
-	"orderNo": null,
-	"retryCount": 0,
-	"uniqueKey": "https://se.olx.com.br/sergipe/imoveis/apartamento-aruana-park-1497581432",
-	"url": "https://se.olx.com.br/sergipe/imoveis/apartamento-aruana-park-1497581432"
-}

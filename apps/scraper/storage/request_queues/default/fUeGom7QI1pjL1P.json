@@ -1,9 +1,0 @@
-{
-	"id": "fUeGom7QI1pjL1P",
-	"json": "{\"id\":\"fUeGom7QI1pjL1P\",\"url\":\"https://www.olx.com.br/imoveis/aluguel/apartamentos/estado-se/aracaju\",\"loadedUrl\":\"https://www.olx.com.br/imoveis/aluguel/apartamentos/estado-se/aracaju\",\"uniqueKey\":\"https://www.olx.com.br/imoveis/aluguel/apartamentos/estado-se/aracaju\",\"method\":\"GET\",\"noRetry\":false,\"retryCount\":0,\"errorMessages\":[],\"headers\":{},\"userData\":{\"searchKey\":\"aluguelApartamento\",\"label\":\"LISTING\",\"__crawlee\":{\"state\":4}},\"handledAt\":\"2026-04-28T15:22:38.964Z\"}",
-	"method": "GET",
-	"orderNo": null,
-	"retryCount": 0,
-	"uniqueKey": "https://www.olx.com.br/imoveis/aluguel/apartamentos/estado-se/aracaju",
-	"url": "https://www.olx.com.br/imoveis/aluguel/apartamentos/estado-se/aracaju"
-}

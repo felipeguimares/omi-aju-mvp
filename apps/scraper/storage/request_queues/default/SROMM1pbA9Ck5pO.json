@@ -1,9 +1,0 @@
-{
-	"id": "SROMM1pbA9Ck5pO",
-	"json": "{\"id\":\"SROMM1pbA9Ck5pO\",\"url\":\"https://se.olx.com.br/sergipe/imoveis/alugo-casa-alamedas-do-sol-semi-mobiliada-1497528271\",\"loadedUrl\":\"https://se.olx.com.br/sergipe/imoveis/alugo-casa-alamedas-do-sol-semi-mobiliada-1497528271\",\"uniqueKey\":\"https://se.olx.com.br/sergipe/imoveis/alugo-casa-alamedas-do-sol-semi-mobiliada-1497528271\",\"method\":\"GET\",\"noRetry\":false,\"retryCount\":0,\"errorMessages\":[],\"headers\":{},\"userData\":{\"tipoNegocio\":\"aluguel\",\"tipoImovel\":\"casa\",\"label\":\"DETAIL\",\"__crawlee\":{\"state\":4}},\"handledAt\":\"2026-04-28T15:29:56.807Z\"}",
-	"method": "GET",
-	"orderNo": null,
-	"retryCount": 0,
-	"uniqueKey": "https://se.olx.com.br/sergipe/imoveis/alugo-casa-alamedas-do-sol-semi-mobiliada-1497528271",
-	"url": "https://se.olx.com.br/sergipe/imoveis/alugo-casa-alamedas-do-sol-semi-mobiliada-1497528271"
-}

@@ -1,9 +1,0 @@
-{
-	"id": "uqs4OTYXAvFXOKr",
-	"json": "{\"id\":\"uqs4OTYXAvFXOKr\",\"url\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-a-venda-no-edf-simone-1497594296\",\"loadedUrl\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-a-venda-no-edf-simone-1497594296\",\"uniqueKey\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-a-venda-no-edf-simone-1497594296\",\"method\":\"GET\",\"noRetry\":false,\"retryCount\":0,\"errorMessages\":[],\"headers\":{},\"userData\":{\"tipoNegocio\":\"venda\",\"tipoImovel\":\"apartamento\",\"label\":\"DETAIL\",\"__crawlee\":{\"state\":4}},\"handledAt\":\"2026-04-28T15:24:27.430Z\"}",
-	"method": "GET",
-	"orderNo": null,
-	"retryCount": 0,
-	"uniqueKey": "https://se.olx.com.br/sergipe/imoveis/apartamento-a-venda-no-edf-simone-1497594296",
-	"url": "https://se.olx.com.br/sergipe/imoveis/apartamento-a-venda-no-edf-simone-1497594296"
-}

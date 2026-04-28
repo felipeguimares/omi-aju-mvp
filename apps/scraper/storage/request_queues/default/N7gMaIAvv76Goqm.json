@@ -1,9 +1,0 @@
-{
-	"id": "N7gMaIAvv76Goqm",
-	"json": "{\"id\":\"N7gMaIAvv76Goqm\",\"url\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-para-aluguel-condominio-acqua-ville-residence-1497561519\",\"loadedUrl\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-para-aluguel-condominio-acqua-ville-residence-1497561519\",\"uniqueKey\":\"https://se.olx.com.br/sergipe/imoveis/apartamento-para-aluguel-condominio-acqua-ville-residence-1497561519\",\"method\":\"GET\",\"noRetry\":false,\"retryCount\":0,\"errorMessages\":[],\"headers\":{},\"userData\":{\"tipoNegocio\":\"aluguel\",\"tipoImovel\":\"apartamento\",\"label\":\"DETAIL\",\"__crawlee\":{\"state\":4}},\"handledAt\":\"2026-04-28T15:26:14.115Z\"}",
-	"method": "GET",
-	"orderNo": null,
-	"retryCount": 0,
-	"uniqueKey": "https://se.olx.com.br/sergipe/imoveis/apartamento-para-aluguel-condominio-acqua-ville-residence-1497561519",
-	"url": "https://se.olx.com.br/sergipe/imoveis/apartamento-para-aluguel-condominio-acqua-ville-residence-1497561519"
-}
