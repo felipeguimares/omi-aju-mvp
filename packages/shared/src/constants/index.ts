@@ -63,19 +63,19 @@ export const TIPOLOGIAS_CANONICAS = [
   'outros',
 ] as const;
 
-export type TipologiaCanonica = (typeof TIPOLOGIAS_CANONICAS)[number];
+type TipologiaCanonicaConst = (typeof TIPOLOGIAS_CANONICAS)[number];
 
 /**
  * Tipologias que exigem `tem_elevador` preenchido (validação condicional).
  */
-export const TIPOLOGIAS_COM_ELEVADOR_OBRIGATORIO: readonly TipologiaCanonica[] = [
+export const TIPOLOGIAS_COM_ELEVADOR_OBRIGATORIO: readonly TipologiaCanonicaConst[] = [
   'apartamento',
 ];
 
 /**
  * Tipologias que exigem `em_condominio` preenchido (variável dicotômica 0/1).
  */
-export const TIPOLOGIAS_COM_CONDOMINIO_OBRIGATORIO: readonly TipologiaCanonica[] = [
+export const TIPOLOGIAS_COM_CONDOMINIO_OBRIGATORIO: readonly TipologiaCanonicaConst[] = [
   'casa',
   'terreno',
 ];

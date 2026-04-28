@@ -31,7 +31,7 @@ export async function captureAndUpload(
 
     const buffer = await page.screenshot({
       fullPage: true,
-      type: 'webp',
+      type: 'jpeg',
       quality: 80,
     });
 
@@ -39,12 +39,12 @@ export async function captureAndUpload(
     const ano = now.getFullYear();
     const mes = String(now.getMonth() + 1).padStart(2, '0');
     const ts = now.getTime();
-    const path = `${fonte.toLowerCase()}/${ano}/${mes}/${fonteIdExterno}-${ts}.webp`;
+    const path = `${fonte.toLowerCase()}/${ano}/${mes}/${fonteIdExterno}-${ts}.jpg`;
 
     const { error } = await supabaseAdmin.storage
       .from('evidencias')
       .upload(path, buffer, {
-        contentType: 'image/webp',
+        contentType: 'image/jpeg',
         cacheControl: '3600',
         upsert: false, // imutável — anúncio + timestamp único
       });
