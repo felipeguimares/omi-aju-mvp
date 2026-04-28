@@ -26,6 +26,9 @@ pnpm-debug.log*
 *.swp
 *.swo
 
+# Claude Code (worktrees, sessões locais)
+.claude/
+
 # OS
 .DS_Store
 Thumbs.db
