@@ -18,6 +18,7 @@
 4. **`inscricao_imobiliaria` é cidadã de primeira classe** desde o dia 1, mesmo vazia — slot reservado para o cruzamento cadastral.
 5. **Sem cadastro, atributos depreciativos ficam `null`** — não inventamos.
 6. **Migração para produção é zero-reescrita**: mesmo schema, mesmas features, mesmo modelo.
+7. **🔒 Zero exfiltração de dados governamentais (REGRA INEGOCIÁVEL).** No produto final em produção, NENHUM dado governamental (cadastro, ITBI, IPTU, inscrições, coordenadas de imóveis, dados de contribuintes) pode trafegar por APIs externas ou serviços SaaS de terceiros. Toda integração externa permitida no MVP existe APENAS sobre dados públicos (anúncios OLX) e DEVE estar atrás de uma camada de abstração que permita trocar o provedor sem refactor. Ver seção [Compliance & Soberania de Dados](#compliance--soberania-de-dados).
 
 ## Estado atual (semana 0)
 
@@ -38,7 +39,7 @@
 - [ ] Validar `pnpm install` e `pnpm dev` no monorepo local.
 - [ ] Criar projeto Supabase free tier; aplicar migrations 0001→0004.
 - [ ] Provisionar bucket `evidencias` no Supabase Storage.
-- [ ] Configurar `.env.local` com keys reais (Supabase + Anthropic + Google Maps + MapTiler).
+- [ ] Configurar `.env.local` com keys reais (Supabase + Anthropic + MapTiler). **⚠️ Google Maps removido do escopo — ver seção Compliance & Soberania de Dados.**
 - [ ] Validar selectors da OLX inspecionando a página ao vivo (selectors do scaffold são placeholders).
 - [ ] Rodar `pnpm scrape:olx` e ter ≥ 80 anúncios em `staging.anuncio_pendente`.
 - [ ] Validar que screenshots foram para o bucket; gerar 3 signed URLs e abrir no navegador.
@@ -128,6 +129,75 @@
 | % aprovação na curadoria | ≥ 70% |
 | Latência do `/api/predict` | ≤ 1s |
 | Uptime durante a reunião | 100% |
+
+## Compliance & Soberania de Dados
+
+> **Princípio 7 — Zero Exfiltração.** Esta seção é a régua de qualquer decisão de stack/integração. Antes de adicionar qualquer dependência externa, passar pelo filtro abaixo.
+
+### Filtro obrigatório para toda nova integração
+
+Antes de adicionar qualquer API/SaaS externo, responder:
+
+1. **Esse serviço recebe dados governamentais?** (cadastro, ITBI, IPTU, inscrições, coordenadas de imóveis vinculados a contribuintes, dados pessoais de cidadãos)
+   - **Sim → BLOQUEADO em produção.** Buscar alternativa self-hosted ou nacional com data residency BR.
+   - **Não (apenas dados públicos como anúncios OLX) → permitido no MVP**, mas atrás de camada de abstração.
+
+2. **A arquitetura permite trocar esse provedor sem refactor?**
+   - Não → criar interface/adapter ANTES de integrar.
+
+3. **Existe DPA, cláusula de transferência internacional e logs auditáveis?**
+   - Não → bloqueado mesmo para dados públicos em produção.
+
+### Stack atual vs. produção (regra de migração)
+
+| Camada | MVP/Demo (pré-ingresso) | Produção (pós-ingresso F0+) |
+|---|---|---|
+| **Mapas (tiles)** | MapLibre + MapTiler (DPA BR) | MapLibre + tiles self-hosted (OSM) |
+| **Geocoding** | ViaCEP + BrasilAPI + Nominatim público | Cadastro municipal autoritativo + Nominatim self-hosted |
+| **Routing** | OSRM público (se necessário) | OSRM self-hosted |
+| **LLM/NLP** | Claude API (apenas sobre anúncios OLX públicos) | Llama 3.1 / modelo open self-hosted dentro do órgão |
+| **Storage** | Supabase (data residency a validar) | Infra do órgão ou nuvem BR com DPA gov |
+| **Auth** | Supabase Auth | Gov.br / Keycloak self-hosted |
+| **Telemetria** | Nenhuma externa (sem GA, sem Sentry SaaS) | Plausible/Matomo self-hosted |
+| **Logs/APM** | Console + Supabase | Loki/Grafana self-hosted |
+
+### O que NÃO entra no projeto (lista negra)
+
+- ❌ **Google Maps Platform** (Maps JS, Geocoding, Directions, Places) — exfiltração + custo + lock-in.
+- ❌ **Google Analytics, Tag Manager, Firebase Analytics**.
+- ❌ **Sentry SaaS, LogRocket, FullStory, Hotjar** — capturam dados de sessão.
+- ❌ **Mapbox** com tier que envia dados pra US sem DPA BR.
+- ❌ **Vercel Analytics** sobre rotas que tocam dados governamentais.
+- ❌ **Qualquer SDK de terceiros** que envie telemetria por padrão sem opt-out documentado.
+
+### Tarefas de hardening por fase
+
+**S1-S5 (MVP):**
+- [ ] Criar `packages/shared/src/providers/MapProvider.ts` — interface única para tiles + geocoding (permite trocar MapTiler→self-hosted sem tocar telas).
+- [ ] Criar `packages/shared/src/providers/LLMProvider.ts` — interface única para extração (permite trocar Claude→Llama local em F2.5).
+- [ ] Documentar em `/sobre` e `/metodologia` que o MVP usa serviços externos APENAS sobre dados públicos.
+- [ ] Confirmar com Supabase a região do projeto (preferir `sa-east-1` São Paulo).
+- [ ] Auditar `package.json` de cada app — listar toda dependência que faz network call em runtime.
+
+**F0 (pós-ingresso, primeira fase):**
+- [ ] Inventário completo de superfícies de exfiltração (auditoria de rede).
+- [ ] DPIA (Data Protection Impact Assessment) com encarregado LGPD do órgão.
+- [ ] Definir perímetro de rede (VPC/on-prem) e datacenter alvo.
+- [ ] Plano de migração `Claude API → Llama self-hosted` com benchmark de F1.
+
+**F2.5 — NLP em volume (já no roadmap, ampliar escopo):**
+- [ ] Migrar 100% da extração LLM para modelo local. Claude API zerada em produção.
+- [ ] Validar paridade de F1 vs Claude (tolerância: queda ≤ 5pp).
+
+### Justificativa para auditoria (TCE/CGU/Encarregado LGPD)
+
+Esta arquitetura híbrida (MVP demo com serviços externos sobre dados públicos → produção 100% soberana) é deliberada para:
+
+1. **Acelerar time-to-market do MVP** sem sacrificar a fundação arquitetural.
+2. **Demonstrar viabilidade técnica** à SEMFAZ antes de investir em infra própria.
+3. **Garantir LGPD + sigilo fiscal (CTN art. 198)** desde o primeiro byte de dado governamental que entrar no sistema.
+4. **Eliminar vendor lock-in** — toda escolha tem alternativa documentada.
+5. **Atender Lei 14.133/2021** (licitações) — favorecer software livre quando equivalente em qualidade.
 
 ## Pendências de informação (perguntar ao operador SEMFAZ)
 
