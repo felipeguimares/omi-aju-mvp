@@ -13,6 +13,8 @@ export interface GeocodeResult {
   confianca: number; // 0..1
   formattedAddress: string;
   source: 'google' | 'fallback';
+  /** True se o endereço formatado retornado pelo provedor menciona o bairro alvo. */
+  matchedTargetBairro: boolean;
 }
 
 export async function geocode(query: string): Promise<GeocodeResult | null> {
@@ -21,7 +23,10 @@ export async function geocode(query: string): Promise<GeocodeResult | null> {
     return null;
   }
 
-  const fullQuery = `${query}, ${env.TARGET_BAIRRO}, ${env.TARGET_CITY}, ${env.TARGET_STATE}, Brazil`;
+  // Não injetar TARGET_BAIRRO na query — fazer isso "puxa" qualquer endereço
+  // de Aracaju para coordenadas dentro de Atalaia (falso positivo no bbox).
+  // Quem confirma que o resultado é Atalaia é o `matchedTargetBairro`.
+  const fullQuery = `${query}, ${env.TARGET_CITY}, ${env.TARGET_STATE}, Brazil`;
   const url = new URL('https://maps.googleapis.com/maps/api/geocode/json');
   url.searchParams.set('address', fullQuery);
   url.searchParams.set('key', env.GOOGLE_MAPS_API_KEY);
@@ -49,12 +54,16 @@ export async function geocode(query: string): Promise<GeocodeResult | null> {
       APPROXIMATE: 0.3,
     };
     const confianca = confiancaMap[top.geometry.location_type] ?? 0.5;
+    const matchedTargetBairro = new RegExp(`\\b${env.TARGET_BAIRRO}\\b`, 'i').test(
+      top.formatted_address,
+    );
 
     return {
       coords: { lat: top.geometry.location.lat, lng: top.geometry.location.lng },
       confianca,
       formattedAddress: top.formatted_address,
       source: 'google',
+      matchedTargetBairro,
     };
   } catch (err) {
     console.error('[geocode] erro:', err);

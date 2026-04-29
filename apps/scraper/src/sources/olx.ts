@@ -15,16 +15,21 @@ import { captureAndUpload } from '../lib/screenshot.js';
 const FONTE: FonteAnuncio = 'OLX';
 
 /**
- * URL de busca OLX para Atalaia (Aracaju-SE).
- * TODO(felipe): ajustar query string conforme inspeção da OLX ao vivo.
- * Padrão atual aponta para imóveis em Aracaju-SE; o filtro de bairro é
- * aplicado depois (via texto do anúncio + bbox).
+ * URLs de busca OLX restritas ao bairro Atalaia (Aracaju-SE).
+ *
+ * O slug `/atalaia` no path é o filtro de bairro do próprio portal — sem ele
+ * a busca devolve a cidade inteira (Farolândia, Coroa do Meio, Aruana etc.),
+ * que depois passam pelo bbox por ruído de geocoder.
+ *
+ * Em paralelo o runner aplica filtros redundantes (bairro extraído do DOM,
+ * bbox, palavras-chave no endereço) — defesa em profundidade.
  */
 export const OLX_SEARCH_URLS = {
-  vendaApartamento: 'https://www.olx.com.br/imoveis/venda/apartamentos/estado-se/aracaju',
-  vendaCasa: 'https://www.olx.com.br/imoveis/venda/casas/estado-se/aracaju',
-  aluguelApartamento: 'https://www.olx.com.br/imoveis/aluguel/apartamentos/estado-se/aracaju',
-  aluguelCasa: 'https://www.olx.com.br/imoveis/aluguel/casas/estado-se/aracaju',
+  vendaApartamento: 'https://www.olx.com.br/imoveis/venda/apartamentos/estado-se/aracaju/atalaia',
+  vendaCasa: 'https://www.olx.com.br/imoveis/venda/casas/estado-se/aracaju/atalaia',
+  aluguelApartamento:
+    'https://www.olx.com.br/imoveis/aluguel/apartamentos/estado-se/aracaju/atalaia',
+  aluguelCasa: 'https://www.olx.com.br/imoveis/aluguel/casas/estado-se/aracaju/atalaia',
 } as const;
 
 export type OlxSearchKey = keyof typeof OLX_SEARCH_URLS;
@@ -199,6 +204,7 @@ export async function parseAnuncioOLX(
       details,
       photos: uniquePhotos,
       enderecoBruto,
+      bairro,
     };
   });
 
@@ -275,6 +281,7 @@ export async function parseAnuncioOLX(
     temElevador,
     emCondominio: emCondominio as 0 | 1 | null,
     enderecoBruto: enderecoBruto ?? undefined,
+    bairro: data.bairro ?? undefined,
     coordenadas: geo?.coords,
     confiancaGeocoding: geo?.confianca,
     descricaoTexto: data.description ?? undefined,
