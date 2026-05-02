@@ -5,9 +5,13 @@ import { supabaseAdmin } from './supabase.js';
 
 /**
  * Persiste um anúncio em `staging.anuncio_pendente`.
- * - Sanitiza descricao_texto (PII out).
+ * - Sanitiza descricao_texto (PII out) ANTES de serializar `raw_payload`.
+ *   Auditoria 2026-05 (S-011): a versão anterior salvava `anuncio` cru em
+ *   `raw_payload`, contornando a sanitização e violando o disclaimer LGPD
+ *   do README. Agora a descrição vai sanitizada em ambos os campos.
  * - Idempotente via UNIQUE (fonte, fonte_id_externo).
- * - Retorna `inserted` (boolean) + anuncio_id, ou null em caso de erro.
+ * - Logs de erro não propagam `error.details` do Postgres (que pode citar
+ *   trechos do payload em violation messages — ver A-053/A-054).
  */
 export async function persistAnuncio(
   anuncio: AnuncioParaInsert,
@@ -18,12 +22,20 @@ export async function persistAnuncio(
 
   const validacao = validarAnuncio(anuncio);
 
+  // Build a sanitized copy of the anuncio for raw_payload — never persist
+  // the raw text. The original `anuncio` is preserved in memory only for
+  // computing derived fields above (validacao runs over the input shape).
+  const sanitizedAnuncio: AnuncioParaInsert = {
+    ...anuncio,
+    descricaoTexto: sanitized.text || undefined,
+  };
+
   const payload = {
     fonte: anuncio.fonte,
     fonte_id_externo: anuncio.fonteIdExterno,
     url: anuncio.url,
     fingerprint: anuncio.fingerprint,
-    raw_payload: anuncio,
+    raw_payload: sanitizedAnuncio,
     descricao_texto: sanitized.text || null,
     fotos_urls: anuncio.fotosUrls ?? null,
     qtd_fotos: anuncio.qtdFotos ?? null,
@@ -74,7 +86,15 @@ export async function persistAnuncio(
     .single();
 
   if (error) {
-    console.error('[persist] erro:', error);
+    // Log only safe fields. error.details/error.message can echo column
+    // values in violation messages (e.g. CHECK / UNIQUE), which would
+    // re-introduce raw description content that we just stripped.
+    console.error('[persist] erro:', {
+      code: error.code,
+      hint: error.hint,
+      fonte: anuncio.fonte,
+      fonteIdExterno: anuncio.fonteIdExterno,
+    });
     return { inserted: false, anuncioId: null, hadPii: sanitized.hadPii };
   }
 

@@ -8,6 +8,8 @@
     "start:zap": "tsx src/runners/zap.ts",
     "extract": "tsx src/runners/extract-attributes.ts",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "lint": "echo 'no lint configured yet'"
   },
   "dependencies": {
@@ -23,6 +25,7 @@
   "devDependencies": {
     "@types/node": "^22.7.4",
     "tsx": "^4.19.1",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "vitest": "^3.2.4"
   }
 }
