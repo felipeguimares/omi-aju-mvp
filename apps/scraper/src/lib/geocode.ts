@@ -1,63 +1,74 @@
 import type { Coordenadas } from '@omi-aju/shared';
+import { ATALAIA_BBOX } from '@omi-aju/shared';
+import {
+  createDefaultGeocoder,
+  type CascadeGeocoder,
+} from '@omi-aju/shared/providers';
 
 import { env } from './env.js';
 
 /**
- * Geocoder do MVP — Google Maps API.
- * Em produção, primeira opção é Pelias self-hosted (sem custo, sem TOS externo).
- * Se a env GOOGLE_MAPS_API_KEY não estiver setada, retorna null e o anúncio
- * cai na curadoria com `confianca_geocoding = 0` (operador localiza no mapa).
+ * Geocoder do MVP — `CascadeGeocoder` do `@omi-aju/shared/providers`.
+ *
+ * Cascata default: ViaCEP → BrasilAPI → Nominatim → MapTiler (CEP);
+ * MapTiler → Nominatim (texto). Tile provider: MapTiler.
+ *
+ * Soberania (Princípio 7 — `docs/ROADMAP.md`): zero Google Maps, zero
+ * Mapbox. Em produção (F1+), substituir `MAPTILER_SERVER_KEY` por
+ * Nominatim self-hosted via `NOMINATIM_BASE_URL`.
+ *
+ * Quando `MAPTILER_SERVER_KEY` está ausente, a cascata cai em
+ * Nominatim (com throttle 1 req/s) — o scraper continua operacional
+ * para descrições com CEP.
  */
 export interface GeocodeResult {
   coords: Coordenadas;
   confianca: number; // 0..1
   formattedAddress: string;
-  source: 'google' | 'fallback';
+  source: 'cascade';
+}
+
+let cached: CascadeGeocoder | undefined;
+function getCascade(): CascadeGeocoder {
+  if (!cached) {
+    cached = createDefaultGeocoder({
+      maptilerServerKey: env.MAPTILER_SERVER_KEY,
+      maptilerPublicKey: env.NEXT_PUBLIC_MAPTILER_API_KEY,
+      nominatimBaseUrl: env.NOMINATIM_BASE_URL,
+    });
+  }
+  return cached;
 }
 
 export async function geocode(query: string): Promise<GeocodeResult | null> {
-  if (!env.GOOGLE_MAPS_API_KEY) {
-    console.warn('[geocode] GOOGLE_MAPS_API_KEY ausente — pulando geocoding');
+  const trimmed = query.trim();
+  if (!trimmed) return null;
+
+  const fullQuery = `${trimmed}, ${env.TARGET_BAIRRO}, ${env.TARGET_CITY}, ${env.TARGET_STATE}, Brazil`;
+
+  const result = await getCascade().geocode(fullQuery, {
+    boundingBox: ATALAIA_BBOX,
+    country: 'br',
+    language: 'pt-BR',
+    limit: 1,
+  });
+
+  if (!result.ok) {
+    if (result.error.kind !== 'not_found') {
+      console.warn(
+        `[geocode] cascade ${result.error.kind} (provider=${result.error.provider})`,
+      );
+    }
     return null;
   }
 
-  const fullQuery = `${query}, ${env.TARGET_BAIRRO}, ${env.TARGET_CITY}, ${env.TARGET_STATE}, Brazil`;
-  const url = new URL('https://maps.googleapis.com/maps/api/geocode/json');
-  url.searchParams.set('address', fullQuery);
-  url.searchParams.set('key', env.GOOGLE_MAPS_API_KEY);
-  url.searchParams.set('region', 'br');
-  url.searchParams.set('language', 'pt-BR');
+  const top = result.value[0];
+  if (!top) return null;
 
-  try {
-    const res = await fetch(url.toString());
-    const data: {
-      status: string;
-      results: {
-        formatted_address: string;
-        geometry: { location: { lat: number; lng: number }; location_type: string };
-      }[];
-    } = await res.json();
-
-    if (data.status !== 'OK' || data.results.length === 0) return null;
-
-    const top = data.results[0]!;
-    // confiança baseada no location_type
-    const confiancaMap: Record<string, number> = {
-      ROOFTOP: 0.95,
-      RANGE_INTERPOLATED: 0.8,
-      GEOMETRIC_CENTER: 0.6,
-      APPROXIMATE: 0.3,
-    };
-    const confianca = confiancaMap[top.geometry.location_type] ?? 0.5;
-
-    return {
-      coords: { lat: top.geometry.location.lat, lng: top.geometry.location.lng },
-      confianca,
-      formattedAddress: top.formatted_address,
-      source: 'google',
-    };
-  } catch (err) {
-    console.error('[geocode] erro:', err);
-    return null;
-  }
+  return {
+    coords: top.coords,
+    confianca: top.confidence,
+    formattedAddress: top.formattedAddress,
+    source: 'cascade',
+  };
 }
