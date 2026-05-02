@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { notFound } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
 import type {
@@ -40,7 +41,21 @@ const CHECKLIST = [
   'DevTools Network: nenhum request para googleapis ou mapbox',
 ] as const;
 
+/**
+ * Dev-only smoke-test page for the geocoding cascade. **Only mounts when
+ * `NEXT_PUBLIC_ENABLE_DEV_PAGES === 'true'`** — otherwise returns 404.
+ *
+ * Auditoria 2026-05 (S-002 / A-055): exposing this page in production
+ * leaked cascade topology (provider names + outcomes per attempt).
+ * The flag must remain unset on Vercel deploys.
+ */
+const DEV_PAGES_ENABLED = process.env.NEXT_PUBLIC_ENABLE_DEV_PAGES === 'true';
+
 export default function DevMapPage() {
+  if (!DEV_PAGES_ENABLED) {
+    notFound();
+  }
+
   const [query, setQuery] = useState('Atalaia, Aracaju');
   const [center, setCenter] = useState<Coordinates>({ lat: -10.95, lng: -37.05 });
   const [marker, setMarker] = useState<{ coords: Coordinates; label: string } | null>(null);
