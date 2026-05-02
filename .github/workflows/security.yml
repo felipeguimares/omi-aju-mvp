@@ -1,0 +1,154 @@
+name: security
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    # Daily at 06:00 UTC (~03:00 BRT) — catches new CVEs without PR traffic.
+    - cron: '0 6 * * *'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  # ------------------------------------------------------------------
+  # Secrets in commits + working tree.
+  # ------------------------------------------------------------------
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history for `gitleaks detect`
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ------------------------------------------------------------------
+  # SAST — semgrep with the same rule packs used in the audit.
+  # `--config=auto` is intentionally OMITTED (it requires telemetry
+  # opt-in to the Semgrep registry). We rely on the curated packs.
+  # ------------------------------------------------------------------
+  semgrep:
+    name: semgrep
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run semgrep
+        run: |
+          semgrep \
+            --config=p/owasp-top-ten \
+            --config=p/typescript \
+            --config=p/react \
+            --config=p/nextjs \
+            --metrics=off \
+            --error \
+            --sarif \
+            --output=semgrep.sarif \
+            --exclude=node_modules \
+            --exclude=.next \
+            --exclude=dist \
+            --exclude=pnpm-lock.yaml \
+            .
+      - name: Upload SARIF to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep.sarif
+
+  # ------------------------------------------------------------------
+  # Dependency vuln scan (pnpm audit + json triage).
+  # Allow non-strict failure modes: high-or-above blocks, moderate
+  # warns. Severity threshold is enforced by `--audit-level=high`.
+  # ------------------------------------------------------------------
+  pnpm-audit:
+    name: pnpm audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.10.0'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: pnpm audit (high threshold)
+        run: pnpm audit --audit-level=high
+
+  # ------------------------------------------------------------------
+  # License audit — flag GPL/AGPL transitive deps that would violate
+  # SEMFAZ procurement rules.
+  # ------------------------------------------------------------------
+  license-check:
+    name: license-checker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.10.0'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Block AGPL / GPL-2 / GPL-3
+        run: |
+          npx --yes license-checker \
+            --production \
+            --excludePackages 'omi-aju-mvp@0.1.0' \
+            --failOn 'AGPL-1.0;AGPL-3.0;GPL-2.0;GPL-3.0;CDDL-1.0;EUPL-1.1;EUPL-1.2'
+
+  # ------------------------------------------------------------------
+  # Soberania guard — block reintroduction of Google Maps / Mapbox /
+  # Sentry SaaS / etc. as a hard gate.
+  # ------------------------------------------------------------------
+  sovereignty:
+    name: sovereignty (princípio 7)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Forbid blacklisted hosts in *.ts/*.tsx
+        run: |
+          set -e
+          PATTERN='maps\.googleapis\.com|api\.mapbox\.com|sentry\.io|posthog\.com|fullstory\.com|logrocket\.com|hotjar\.com|google-analytics\.com|googletagmanager\.com|firebaseio\.com|firebase-analytics'
+          if git grep -nE "$PATTERN" -- '*.ts' '*.tsx' '*.js' '*.mjs' '*.cjs' ':!pnpm-lock.yaml' ':!*.md'; then
+            echo "::error::Princípio 7 violation: blacklisted host detected. See docs/ROADMAP.md."
+            exit 1
+          fi
+      - name: Forbid blacklisted SDK packages
+        run: |
+          set -e
+          if grep -REn '"(@sentry/|@datadog/|@vercel/analytics|@vercel/speed-insights|@vercel/insights|posthog-js|@posthog/|@logrocket/|@fullstory/|@hotjar/|@amplitude/|@segment/|mixpanel|launchdarkly|new-relic|newrelic|honeycomb|firebase-analytics|@google-analytics/)"' apps/ packages/ --include=package.json; then
+            echo "::error::Princípio 7 violation: blacklisted SDK in package.json."
+            exit 1
+          fi
+
+  # ------------------------------------------------------------------
+  # Typecheck + tests as a smoke gate alongside the security checks.
+  # ------------------------------------------------------------------
+  typecheck-and-test:
+    name: typecheck + tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.10.0'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r typecheck
+      - run: pnpm --filter @omi-aju/shared test
+      - run: pnpm --filter @omi-aju/scraper test

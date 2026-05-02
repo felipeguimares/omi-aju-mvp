@@ -1,0 +1,25 @@
+# Gitleaks rules — extends defaults with project-specific allowlist.
+# Run locally: `gitleaks detect --config=.gitleaks.toml --verbose`
+
+[extend]
+useDefault = true
+
+# ----- Allowlists: things we know are NOT secrets -----------------
+[allowlist]
+description = "OMI-AJU MVP allowlist"
+paths = [
+  '''pnpm-lock\.yaml''',
+  '''pnpm-audit\.json''',
+  '''licenses\.json''',
+  '''semgrep-report\.json''',
+  '''AUDIT_.*\.md''',  # docs reference key prefixes (sk-ant-, eyJhbGci...)
+]
+
+regexes = [
+  # Placeholders in .env.example and Anthropic SDK validation
+  '''sk-ant-\.\.\.''',
+  '''eyJhbGci\.\.\.''',
+  '''AIza\.\.\.''',
+  # Redaction tokens applied by audit.sanitize_pii() and apps/scraper/src/lib/sanitize.ts
+  '''\[(TEL|EMAIL|CPF|CNPJ|CRECI|CONTATO|URL)_REMOVIDO\]''',
+]
