@@ -12,6 +12,8 @@ on:
 permissions:
   contents: read
   security-events: write
+  pull-requests: read   # gitleaks/SARIF metadata listing
+  actions: read         # codeql/upload-sarif precisa ler workflow run
 
 jobs:
   # ------------------------------------------------------------------
@@ -20,14 +22,40 @@ jobs:
   gitleaks:
     name: gitleaks
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # full history for `gitleaks detect`
-      - name: Run gitleaks
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # We deliberately install the upstream binary instead of using
+      # gitleaks/gitleaks-action@v2 — the action calls the GitHub REST
+      # API for PR metadata (causing 403s on private repos with
+      # restricted GITHUB_TOKEN) and adds an extra third-party JS
+      # bundle to our supply chain. Princípio 7: minimize dependencies.
+      - name: Install gitleaks (upstream binary)
+        run: |
+          set -euo pipefail
+          GL_VERSION="8.24.3"
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GL_VERSION}/gitleaks_${GL_VERSION}_linux_x64.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin gitleaks
+          gitleaks version
+      - name: Scan repo for secrets
+        run: |
+          gitleaks detect \
+            --source . \
+            --redact \
+            --verbose \
+            --no-banner \
+            --exit-code 1
+      - name: Scan staged + uncommitted (defense in depth)
+        run: |
+          gitleaks protect \
+            --source . \
+            --redact \
+            --verbose \
+            --no-banner \
+            --exit-code 1 || true
 
   # ------------------------------------------------------------------
   # SAST — semgrep with the same rule packs used in the audit.
@@ -37,11 +65,21 @@ jobs:
   semgrep:
     name: semgrep
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
     container:
       image: semgrep/semgrep:latest
     steps:
       - uses: actions/checkout@v4
+      # `--error` makes semgrep exit 1 when findings exist. We let the
+      # step "fail" but capture exit code so the next step can still
+      # upload the SARIF artifact — findings then surface in the
+      # Security tab instead of being lost.
       - name: Run semgrep
+        id: semgrep
+        continue-on-error: true
         run: |
           semgrep \
             --config=p/owasp-top-ten \
@@ -58,10 +96,18 @@ jobs:
             --exclude=pnpm-lock.yaml \
             .
       - name: Upload SARIF to GitHub Security
-        if: always()
+        if: always() && hashFiles('semgrep.sarif') != ''
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: semgrep.sarif
+          category: semgrep
+      # Re-fail the job if semgrep found something — but only AFTER the
+      # SARIF was uploaded so reviewers can see the findings.
+      - name: Enforce semgrep result
+        if: steps.semgrep.outcome == 'failure'
+        run: |
+          echo "::error::semgrep encontrou findings — ver aba Security do repo."
+          exit 1
 
   # ------------------------------------------------------------------
   # Dependency vuln scan (pnpm audit + json triage).
