@@ -1,0 +1,22 @@
+# gitleaks allowlist — false positives validated 2026-05-03.
+#
+# Format: <commit_sha>:<file_path>:<rule_id>:<line_no>
+#
+# All entries below were manually verified to be false positives:
+# Crawlee/Playwright SessionPool state file (SDK_SESSION_POOL_STATE.json)
+# stores cookie metadata as { "key": "<cookie_name>", "value": ... }.
+# gitleaks `generic-api-key` rule matches on cookie names that pass its
+# entropy threshold (e.g. `pbjs_sharedId`, `__cf_bm`, `_lr_retry_request`).
+# These are PUBLIC cookie names from Cloudflare/Prebid/Liveramp/OLX,
+# not secrets.
+#
+# The file itself is now in .gitignore (apps/scraper/storage/) so future
+# commits won't re-introduce it. These entries cover only the historical
+# commit c5f11b6.
+c5f11b6c505c6c66074c70619401b188575fd881:apps/scraper/storage/key_value_stores/default/SDK_SESSION_POOL_STATE.json:generic-api-key:6327
+c5f11b6c505c6c66074c70619401b188575fd881:apps/scraper/storage/key_value_stores/default/SDK_SESSION_POOL_STATE.json:generic-api-key:6759
+c5f11b6c505c6c66074c70619401b188575fd881:apps/scraper/storage/key_value_stores/default/SDK_SESSION_POOL_STATE.json:generic-api-key:7181
+c5f11b6c505c6c66074c70619401b188575fd881:apps/scraper/storage/key_value_stores/default/SDK_SESSION_POOL_STATE.json:generic-api-key:7613
+c5f11b6c505c6c66074c70619401b188575fd881:apps/scraper/storage/key_value_stores/default/SDK_SESSION_POOL_STATE.json:generic-api-key:8045
+c5f11b6c505c6c66074c70619401b188575fd881:apps/scraper/storage/key_value_stores/default/SDK_SESSION_POOL_STATE.json:generic-api-key:8447
+c5f11b6c505c6c66074c70619401b188575fd881:apps/scraper/storage/key_value_stores/default/SDK_SESSION_POOL_STATE.json:generic-api-key:8879
