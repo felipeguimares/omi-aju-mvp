@@ -44,6 +44,7 @@ jobs:
         run: |
           gitleaks detect \
             --source . \
+            --config .gitleaks.toml \
             --redact \
             --verbose \
             --no-banner \
@@ -52,6 +53,7 @@ jobs:
         run: |
           gitleaks protect \
             --source . \
+            --config .gitleaks.toml \
             --redact \
             --verbose \
             --no-banner \
