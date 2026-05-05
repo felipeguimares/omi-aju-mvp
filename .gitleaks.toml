@@ -1,0 +1,43 @@
+# Gitleaks config — extends defaults + global allowlists.
+# gitleaks 8.x: globalAllowlist matches before any rule fires.
+# Run locally: `gitleaks detect --config=.gitleaks.toml --verbose`
+
+[extend]
+useDefault = true
+
+# ----- Global allowlist: matched paths/regexes are skipped entirely ----
+# In gitleaks 8.x the top-level [allowlist] applies AFTER rule matching;
+# to skip files outright we need [[allowlists]] (plural) with
+# `targetRules = []` (empty = applies to ALL rules) and `condition = "OR"`.
+[[allowlists]]
+description = "Skip lockfiles, audit artifacts, audit reports"
+targetRules = []
+condition = "OR"
+paths = [
+  '''pnpm-lock\.yaml''',
+  '''pnpm-audit\.json''',
+  '''licenses\.json''',
+  '''semgrep-report\.json''',
+  '''AUDIT_.*\.md''',
+]
+
+[[allowlists]]
+description = "Crawlee SessionPool runtime state (public cookie names, no secrets)"
+targetRules = []
+condition = "OR"
+paths = [
+  '''apps/scraper/storage/.*''',
+  '''.*/SDK_SESSION_POOL_STATE\.json''',
+  '''.*/REQUEST_QUEUE_.*\.json''',
+]
+
+[[allowlists]]
+description = "Placeholders and redaction tokens"
+targetRules = []
+condition = "OR"
+regexes = [
+  '''sk-ant-\.\.\.''',
+  '''eyJhbGci\.\.\.''',
+  '''AIza\.\.\.''',
+  '''\[(TEL|EMAIL|CPF|CNPJ|CRECI|CONTATO|URL)_REMOVIDO\]''',
+]

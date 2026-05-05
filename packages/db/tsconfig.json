@@ -1,4 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["types/**/*"]
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "//": "Generated TS lives in types/database.ts (output of supabase gen types). Until the file exists, keep the input list empty so `tsc --noEmit` doesn't error TS18003.",
+  "files": [],
+  "include": []
 }

@@ -1,0 +1,216 @@
+name: security
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    # Daily at 06:00 UTC (~03:00 BRT) — catches new CVEs without PR traffic.
+    - cron: '0 6 * * *'
+
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: read   # gitleaks/SARIF metadata listing
+  actions: read         # codeql/upload-sarif precisa ler workflow run
+
+jobs:
+  # ------------------------------------------------------------------
+  # Secrets in commits + working tree.
+  # ------------------------------------------------------------------
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history for `gitleaks detect`
+      # We deliberately install the upstream binary instead of using
+      # gitleaks/gitleaks-action@v2 — the action calls the GitHub REST
+      # API for PR metadata (causing 403s on private repos with
+      # restricted GITHUB_TOKEN) and adds an extra third-party JS
+      # bundle to our supply chain. Princípio 7: minimize dependencies.
+      - name: Install gitleaks (upstream binary)
+        run: |
+          set -euo pipefail
+          GL_VERSION="8.24.3"
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GL_VERSION}/gitleaks_${GL_VERSION}_linux_x64.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin gitleaks
+          gitleaks version
+      - name: Scan repo for secrets
+        run: |
+          gitleaks detect \
+            --source . \
+            --config .gitleaks.toml \
+            --redact \
+            --verbose \
+            --no-banner \
+            --exit-code 1
+      - name: Scan staged + uncommitted (defense in depth)
+        run: |
+          gitleaks protect \
+            --source . \
+            --config .gitleaks.toml \
+            --redact \
+            --verbose \
+            --no-banner \
+            --exit-code 1 || true
+
+  # ------------------------------------------------------------------
+  # SAST — semgrep with the same rule packs used in the audit.
+  # `--config=auto` is intentionally OMITTED (it requires telemetry
+  # opt-in to the Semgrep registry). We rely on the curated packs.
+  # ------------------------------------------------------------------
+  semgrep:
+    name: semgrep
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    container:
+      image: semgrep/semgrep:latest
+    steps:
+      - uses: actions/checkout@v4
+      # `--error` makes semgrep exit 1 when findings exist. We let the
+      # step "fail" but capture exit code so the next step can still
+      # upload the SARIF artifact — findings then surface in the
+      # Security tab instead of being lost.
+      - name: Run semgrep
+        id: semgrep
+        continue-on-error: true
+        run: |
+          semgrep \
+            --config=p/owasp-top-ten \
+            --config=p/typescript \
+            --config=p/react \
+            --config=p/nextjs \
+            --metrics=off \
+            --error \
+            --sarif \
+            --output=semgrep.sarif \
+            --exclude=node_modules \
+            --exclude=.next \
+            --exclude=dist \
+            --exclude=pnpm-lock.yaml \
+            .
+      # Always upload SARIF as a workflow artifact so it's downloadable
+      # from the Actions UI even when GitHub Code Scanning isn't enabled.
+      - name: Upload SARIF as artifact
+        if: always() && hashFiles('semgrep.sarif') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-sarif
+          path: semgrep.sarif
+          retention-days: 30
+      # Try to upload to Code Scanning (only works if Advanced Security
+      # is enabled — public repos: free; private: paid). Failure here
+      # does NOT fail the job because the artifact above already
+      # preserves the findings.
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always() && hashFiles('semgrep.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+      # Re-fail the job if semgrep found something — after both
+      # uploads ran so reviewers can see the findings either way.
+      - name: Enforce semgrep result
+        if: steps.semgrep.outcome == 'failure'
+        run: |
+          echo "::error::semgrep encontrou findings — baixe o artifact 'semgrep-sarif' ou veja a aba Security."
+          exit 1
+
+  # ------------------------------------------------------------------
+  # Dependency vuln scan (pnpm audit + json triage).
+  # Allow non-strict failure modes: high-or-above blocks, moderate
+  # warns. Severity threshold is enforced by `--audit-level=high`.
+  # ------------------------------------------------------------------
+  pnpm-audit:
+    name: pnpm audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.10.0'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: pnpm audit (high threshold)
+        run: pnpm audit --audit-level=high
+
+  # ------------------------------------------------------------------
+  # License audit — flag GPL/AGPL transitive deps that would violate
+  # SEMFAZ procurement rules.
+  # ------------------------------------------------------------------
+  license-check:
+    name: license-checker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.10.0'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Block AGPL / GPL-2 / GPL-3
+        run: |
+          npx --yes license-checker \
+            --production \
+            --excludePackages 'omi-aju-mvp@0.1.0' \
+            --failOn 'AGPL-1.0;AGPL-3.0;GPL-2.0;GPL-3.0;CDDL-1.0;EUPL-1.1;EUPL-1.2'
+
+  # ------------------------------------------------------------------
+  # Soberania guard — block reintroduction of Google Maps / Mapbox /
+  # Sentry SaaS / etc. as a hard gate.
+  # ------------------------------------------------------------------
+  sovereignty:
+    name: sovereignty (princípio 7)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Forbid blacklisted hosts in *.ts/*.tsx
+        run: |
+          set -e
+          PATTERN='maps\.googleapis\.com|api\.mapbox\.com|sentry\.io|posthog\.com|fullstory\.com|logrocket\.com|hotjar\.com|google-analytics\.com|googletagmanager\.com|firebaseio\.com|firebase-analytics'
+          if git grep -nE "$PATTERN" -- '*.ts' '*.tsx' '*.js' '*.mjs' '*.cjs' ':!pnpm-lock.yaml' ':!*.md'; then
+            echo "::error::Princípio 7 violation: blacklisted host detected. See docs/ROADMAP.md."
+            exit 1
+          fi
+      - name: Forbid blacklisted SDK packages
+        run: |
+          set -e
+          if grep -REn '"(@sentry/|@datadog/|@vercel/analytics|@vercel/speed-insights|@vercel/insights|posthog-js|@posthog/|@logrocket/|@fullstory/|@hotjar/|@amplitude/|@segment/|mixpanel|launchdarkly|new-relic|newrelic|honeycomb|firebase-analytics|@google-analytics/)"' apps/ packages/ --include=package.json; then
+            echo "::error::Princípio 7 violation: blacklisted SDK in package.json."
+            exit 1
+          fi
+
+  # ------------------------------------------------------------------
+  # Typecheck + tests as a smoke gate alongside the security checks.
+  # ------------------------------------------------------------------
+  typecheck-and-test:
+    name: typecheck + tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.10.0'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r typecheck
+      - run: pnpm --filter @omi-aju/shared test
+      - run: pnpm --filter @omi-aju/scraper test

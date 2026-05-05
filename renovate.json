@@ -1,0 +1,68 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":semanticCommitTypeAll(chore)",
+    ":pinAllExceptPeerDependencies",
+    "schedule:earlyMondays",
+    ":disableDependencyDashboard"
+  ],
+  "labels": ["dependencies"],
+  "rangeStrategy": "bump",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": ["security", "vulnerability"],
+    "schedule": ["at any time"]
+  },
+  "packageRules": [
+    {
+      "description": "Group all minor/patch updates",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "all non-major",
+      "schedule": ["before 6am on monday"]
+    },
+    {
+      "description": "Hold React 19 RC pin — owned by Next 15 release cadence",
+      "matchPackageNames": ["react", "react-dom", "@types/react", "@types/react-dom"],
+      "enabled": false
+    },
+    {
+      "description": "Stay on Node 20 LTS until F0 has infrastructure decision",
+      "matchPackageNames": ["@types/node"],
+      "allowedVersions": "<23"
+    },
+    {
+      "description": "Block reintroduction of blacklisted SDKs (Princípio 7)",
+      "matchPackageNames": [
+        "@sentry/nextjs",
+        "@sentry/browser",
+        "@sentry/node",
+        "posthog-js",
+        "posthog-node",
+        "@vercel/analytics",
+        "@vercel/speed-insights",
+        "@logrocket/react",
+        "logrocket",
+        "@fullstory/browser",
+        "@hotjar/browser",
+        "mapbox-gl",
+        "@mapbox/mapbox-gl",
+        "@google-analytics/gtag-js",
+        "firebase-analytics",
+        "@datadog/browser-rum",
+        "@datadog/browser-logs",
+        "@amplitude/analytics-browser",
+        "@segment/analytics-next",
+        "mixpanel-browser",
+        "launchdarkly-js-client-sdk",
+        "newrelic",
+        "@newrelic/browser-agent"
+      ],
+      "enabled": false
+    }
+  ]
+}

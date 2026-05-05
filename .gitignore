@@ -73,3 +73,10 @@ supabase/.temp/
 
 # Vercel
 .vercel
+
+# Security audit artifacts (gerados por pnpm audit / semgrep / license-checker)
+pnpm-audit.json
+semgrep-report.json
+semgrep.err
+licenses.json
+licenses.err

@@ -11,8 +11,10 @@ import type {
 } from './types';
 
 const DEFAULT_BASE_URL = 'https://nominatim.openstreetmap.org';
+// Nominatim usage policy requires a contact in the UA. We use the
+// public repo URL instead of a personal email — OSINT-safe.
 const REQUIRED_USER_AGENT =
-  'omi-aju-mvp/0.1 (felipeguimares.dev@gmail.com)';
+  'omi-aju-mvp/0.1 (+https://github.com/felipeguimares/omi-aju-mvp)';
 
 /** Nominatim public usage policy: 1 req/s. */
 const MIN_REQUEST_INTERVAL_MS = 1_000;
