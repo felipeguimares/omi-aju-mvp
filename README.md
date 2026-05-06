@@ -1,35 +1,50 @@
-# OMI-AJU MVP — Observatório do Mercado Imobiliário de Aracaju
+# OMI-AJU MVP
 
-> **Tese:** construir a base intermediária de ofertas que o operador SEMFAZ descreveu — coletada, validada e georreferenciada — pronta para receber o cruzamento cadastral. Quando o cadastro chegar, as 60 avaliações manuais por dia viram instantâneas.
->
-> **Status:** em desenvolvimento (S1 — coleta + schema). Demo prevista para `omi-aju.vercel.app`.
+> Observatório do Mercado Imobiliário de Aracaju — base de ofertas validada, georreferenciada e com evidência forense, pronta para receber cruzamento cadastral municipal.
 
-## Por que existe
+[![CI](https://github.com/felipeguimares/omi-aju-mvp/actions/workflows/security.yml/badge.svg)](https://github.com/felipeguimares/omi-aju-mvp/actions/workflows/security.yml)
+[![Next.js](https://img.shields.io/badge/Next.js-15.5-black?logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-Postgres%2017-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A SEMFAZ-AJU mantém o OMI-AJU 1.0 (regressão linear + flexmix em R, ~7.770 obs.). O operador atual faz **60 avaliações imobiliárias/dia manualmente** (~14.400/ano). Este MVP entrega a peça que falta para automatizar isso: **uma base de ofertas validada semanticamente, georreferenciada e com evidência forense, pronta para cruzar com o cadastro municipal**.
+---
 
-A stack do MVP (Next.js + Supabase + Claude API + XGBoost + SHAP) é a fatia mínima da arquitetura de produção descrita em `decisao_stack_omi_aju_2.0.md`. Migração MVP → produção é zero-reescrita.
+## TL;DR
 
-## Escopo do MVP
+Um operador da SEMFAZ-AJU faz **60 avaliações imobiliárias por dia, manualmente** (~14.400/ano). Este projeto entrega a peça que falta para automatizar isso: **uma base de ofertas validada semanticamente por LLM, georreferenciada, com cadeia de custódia (screenshot full-page) e auditável ponto a ponto**.
 
-- **Bairro:** Atalaia (Aracaju-SE)
-- **Tipologias canônicas** (definidas pelo operador SEMFAZ): `terreno | casa | apartamento | loja | sala | galpao | outros`
-- **Variáveis críticas pedidas explicitamente:** frente do imóvel, `tem_elevador` (obrigatório p/ apartamento), `em_condominio` (dicotômica 0/1, obrigatório p/ casa e terreno).
-- **Evidência:** link + screenshot full-page de cada anúncio (anúncios são removidos com o tempo).
-- **Fonte:** ofertas dos portais OLX e ZAP (≤ 500 anúncios totais, não-comercial).
-- **Saída:** demo web com mapa, ficha de imóvel com SHAP, endpoint `/api/predict` (substituto das 60 avaliações/dia), métricas IAAO (COD/PRD/PRB).
+Stack: **Next.js 15 + Supabase + PostGIS + Anthropic Claude + XGBoost + SHAP**. Monorepo `pnpm`. Migração MVP → produção é **zero-reescrita** por design (interfaces de provider em todas as integrações externas).
 
-## Stack
+## Por que olhar este repo
 
-| Camada | Tecnologia |
-|---|---|
-| Front (curadoria + demo) | Next.js 15 + TypeScript + Tailwind + shadcn/ui |
-| Mapa | MapLibre GL + tiles MapTiler (free tier) |
-| Banco | Supabase (Postgres 15 + PostGIS + Auth + Realtime) |
-| Scraper | Playwright + Crawlee (TypeScript) |
-| LLM extractor | Anthropic Claude Sonnet 4.5 (structured output JSON) |
-| AVM | Python + XGBoost + SHAP (notebook + script) |
-| Deploy | Vercel (hobby) + Supabase (free) |
+Três coisas que talvez você não veja em outros portfolios técnicos:
+
+**1. Soberania de dados como princípio de arquitetura.** O projeto trata dados governamentais. A regra é zero exfiltração para serviços externos. Isso aparece em decisões concretas: `CascadeGeocoder` com 4 providers ao invés de Google Maps, MapTiler com DPA BR ao invés de Mapbox, Anthropic só sobre dados públicos sanitizados (com plano de migração para Llama self-hosted em F2.5), CI gate que falha builds que reintroduzam SDKs com telemetria automática.
+
+**2. Auditoria de segurança end-to-end documentada.** Antes de tornar o repo público, fiz uma auditoria completa em 7 fases (recon, soberania, AppSec, Supabase, mobile N/A, fixes, hardening preventivo) — todos os artefatos estão em `AUDIT_*.md`. Resultados verificáveis no histórico:
+
+   - 9 Critical fixed (Google Maps removido, LGPD restaurada, 4 SECURITY DEFINER bypass de RLS, 2 CVE de Next 15.0.2 RCE 10.0)
+   - 137 anúncios em produção remediados (PII backfill em 4 iterações de regex anti-scraping)
+   - 26 advisories `pnpm audit` → 0
+   - Supabase advisors `security_definer_view`: 4 → 0
+   - CI security workflow com 6 gates (gitleaks, semgrep, pnpm audit, license-checker, sovereignty princípio 7, typecheck+tests)
+
+**3. LGPD por construção, não por checklist.** Anonimização na ingestão (regex v4 cobre técnicas anti-scraping observadas em produção tipo `(79) 9.9 9 1 6-0 2 3 1`), `raw_payload` sanitizado antes do INSERT, RLS habilitado em todas as tabelas com policy explícita, view pública sem `inscricao_imobiliaria`, audit log WORM com RULES no Postgres.
+
+## Stack técnica
+
+| Camada | Tecnologia | Por quê |
+|---|---|---|
+| Front (curadoria + demo) | Next.js 15.5 + TypeScript 5.6 strict + Tailwind + shadcn/ui | App Router, RSC, server actions |
+| Mapa | MapLibre GL 4.7 + tiles MapTiler (DPA BR) | Open source; sem lock-in Mapbox |
+| Banco | Supabase (Postgres 17 + PostGIS + Auth + Storage) | RLS nativo; sa-east-1; migration zero-reescrita p/ self-hosted |
+| Scraper | Playwright 1.48 + Crawlee 3.11 | Headless robusto; respeita robots.txt; rate-limit 1 req/3s |
+| LLM extractor | Anthropic Claude Sonnet 4.5 com structured output JSON validado por Zod | Schema-locked, sem prompt injection escapável |
+| AVM (planejado S3) | Python + XGBoost + SHAP | Métricas IAAO (COD/PRD/PRB) |
+| Validação | Zod 3.23 em todos os pontos de entrada | Sem `req.body` solto |
+| CI/CD | GitHub Actions com 6 gates de segurança | Falha build se Princípio 7 for violado |
+| Deploy | Vercel (hobby) + Supabase (sa-east-1) → migração F1 para infra do órgão | |
 
 ## Estrutura do monorepo
 
@@ -38,73 +53,68 @@ omi-aju-mvp/
 ├── apps/
 │   ├── web/         # Next.js 15 — UI de curadoria + demo pública
 │   ├── scraper/     # Playwright + Crawlee — coletores OLX/ZAP
-│   └── ml/          # Python — treino XGBoost + métricas IAAO
+│   └── ml/          # Python — treino XGBoost + métricas IAAO (S3)
 ├── packages/
 │   ├── db/          # Migrações SQL Supabase + tipos gerados
-│   └── shared/      # Tipos Zod compartilhados (Anuncio, Atributos, Predicao)
-├── docs/            # Decisões de arquitetura e ADRs
-└── .github/         # Workflows CI
+│   └── shared/      # Schemas Zod compartilhados (Anuncio, Atributos, Predicao)
+│                    # + interfaces MapProvider/Geocoder (swap sem refactor)
+├── docs/            # ROADMAP.md (com Princípio 7 — zero exfiltração)
+├── AUDIT_*.md       # Artefatos da auditoria de segurança end-to-end
+├── SECURITY.md      # Disclosure flow + manual gates pré-deploy
+└── .github/
+    └── workflows/
+        └── security.yml  # 6 gates de CI (incluindo guard de Princípio 7)
 ```
+
+## Decisões de arquitetura que valem reparar
+
+- **`packages/shared/providers/map/`** — interface `MapProvider` + `CascadeGeocoder` com fallback ViaCEP → BrasilAPI → Nominatim → MapTiler. O scraper e o front consomem a mesma interface; trocar provider em F1 (self-hosted) é trocar uma fábrica.
+- **`apps/scraper/src/lib/sanitize.ts`** — regex v4 PII com 20 testes de regressão incluindo fixtures verbatim de produção. Cobre telefone com dígitos espaçados, CRECI com UF/PF/PJ, CPF/CNPJ formatado e não-formatado.
+- **`packages/db/sql/`** — 11 migrations idempotentes. `0007_security_hardening.sql` documenta todo o hardening pós-auditoria; `0008..0011` são o backfill iterativo de PII com função `audit.sanitize_pii(text)` no Postgres + audit log via `audit.curadoria_log`.
+- **`apps/web/src/lib/rate-limit.ts`** — token bucket em memória, identificação por XFF normalizado. TODO migrar para Upstash em F0 quando volume crescer.
+- **`apps/scraper/src/lib/persist.ts`** — sanitização do `raw_payload` no storage (não só do campo `descricao_texto`) para garantir minimização da LGPD.
 
 ## Setup local
 
 Pré-requisitos: Node 20+, pnpm 9+, Python 3.11+ (apenas para `apps/ml`).
 
 ```bash
-# 1. Instalar dependências
 pnpm install
-
-# 2. Configurar env
 cp .env.example .env.local
-# preencher SUPABASE_*, ANTHROPIC_API_KEY, MAPTILER_KEY
+# preencher SUPABASE_*, ANTHROPIC_API_KEY, MAPTILER_*
 
-# 3. Subir schema no Supabase
-pnpm db:push
+pnpm db:push          # aplica schema no Supabase
+pnpm db:types         # gera tipos TS
 
-# 4. Gerar tipos TS a partir do schema
-pnpm db:types
-
-# 5. Rodar a UI de curadoria
-pnpm dev
-# abre em http://localhost:3000
-
-# 6. Coletar anúncios (executar manualmente, batch noturno)
-pnpm scrape:olx
-pnpm scrape:zap
-
-# 7. Treinar AVM (requer Python)
-cd apps/ml && uv sync && uv run python train.py
+pnpm dev              # UI em http://localhost:3000
+pnpm scrape:olx       # coleta batch
+pnpm extract          # LLM extractor → atributos canônicos
 ```
 
-## Disclaimer jurídico
+## Roadmap (resumido)
 
-Este é um **projeto pessoal, não-comercial, de natureza técnico-acadêmica**, conduzido por Felipe Guimarães em estudo independente. **Não há vínculo formal com a SEMFAZ-AJU**.
+| Sprint | Entregável | Status |
+|---|---|---|
+| S1 | Coleta operacional, schema, screenshots | ✅ |
+| S2 | UI de curadoria + LLM extractor + 50 anúncios curados | 🔄 |
+| S3 | XGBoost + SHAP + `/api/predict` + tela `/avaliar` | ⏳ |
+| S4 | Demo pública + reunião SEMFAZ | ⏳ |
+| F1 | Pós-ingresso: cadastro municipal + migração para infra do órgão | 📋 |
+| F2.5 | Anthropic → Llama self-hosted (zero data egress) | 📋 |
 
-Coleta de dados:
-- Respeita `robots.txt` de todos os portais alvo;
-- Volume baixo (≤ 500 anúncios totais) e não-recorrente após o MVP;
-- Rate-limit de 1 requisição a cada 3 segundos por host;
-- **Anonimização imediata na ingestão**: telefone, e-mail, nome do anunciante e foto pessoal são strippados antes do INSERT no banco;
-- Base legal LGPD: art. 7º, IX (interesse legítimo para estudo) e art. 7º, VI (exercício regular de direito).
+Versão completa em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
-Em caso de solicitação de remoção por qualquer parte interessada, contatar `felipeguimares.dev@gmail.com`.
+## Compliance e disclaimer
+
+Projeto pessoal, não-comercial, técnico-acadêmico. Sem vínculo formal com a SEMFAZ-AJU. Coleta respeita `robots.txt`, volume baixo (≤ 500 anúncios), rate-limit conservador, anonimização imediata na ingestão. Base legal LGPD: art. 7º, IX (interesse legítimo para estudo) e art. 7º, VI (exercício regular de direito).
+
+Solicitações de remoção: [felipeguimares.dev@gmail.com](mailto:felipeguimares.dev@gmail.com).
 
 ## Licença
 
-MIT — ver `LICENSE`.
+MIT — ver [LICENSE](LICENSE).
 
-## Roadmap
+---
 
-Versão completa em `docs/ROADMAP.md`. Resumo:
-
-| Semana | Entregável |
-|---|---|
-| S1 | Coleta operacional: schema aplicado, ≥ 80 anúncios em `staging`, screenshots no bucket |
-| S2 | LLM extractor + validação semântica + UI de curadoria; ≥ 50 anúncios curados |
-| S3 | XGBoost + SHAP + endpoint `/api/predict` + tela `/avaliar` em tempo real |
-| S4 | Demo pública + one-pager PDF + reunião SEMFAZ agendada |
-| S5 (buffer) | Ensaio + plano B + contatos paralelos |
-
-## Contato
-
-**Felipe Guimarães** — felipeguimares.dev@gmail.com
+**Felipe Guimarães** — desenvolvedor de software, SaaS e mobile (iOS/Swift, Android/Compose, Next.js).
+[felipeguimares.dev@gmail.com](mailto:felipeguimares.dev@gmail.com)
