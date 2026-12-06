@@ -1,0 +1,21 @@
+scripts:
+  setup: |
+    set -euo pipefail
+    cd "${ORCA_WORKTREE_PATH:-.}"
+    pnpm install --frozen-lockfile
+    # Deterministic dev port per worktree -> no port collisions between agents
+    echo $(( 3100 + $(printf '%s' "${ORCA_WORKSPACE_NAME:-$(basename "$PWD")}" | cksum | cut -d' ' -f1) % 800 )) > .orca-port
+  archive: |
+    port=$(cat "${ORCA_WORKTREE_PATH:-.}/.orca-port" 2>/dev/null || true)
+    if [ -n "$port" ]; then
+      pids=$(lsof -ti tcp:"$port" 2>/dev/null || true)
+      [ -n "$pids" ] && kill $pids || true
+    fi
+
+setupAgentStartupPolicy: wait-for-setup
+
+defaultTabs:
+  - title: agent # first tab is the agent; its command is ignored
+  - title: dev
+    command: 'PORT="$(cat .orca-port)" pnpm dev'
+    color: '#22c55e'

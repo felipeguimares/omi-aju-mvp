@@ -20,7 +20,8 @@
     "db:types": "pnpm --filter @omi-aju/db generate:types",
     "db:push": "pnpm --filter @omi-aju/db push",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "verify": "pnpm typecheck"
   },
   "devDependencies": {
     "@types/node": "^22.7.4",

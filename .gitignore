@@ -80,3 +80,5 @@ semgrep-report.json
 semgrep.err
 licenses.json
 licenses.err
+# Orca: per-worktree dev port
+.orca-port
